@@ -3,7 +3,7 @@ name: Week one checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: ['ci/week-one-verification']
   workflow_dispatch:
 
 permissions:

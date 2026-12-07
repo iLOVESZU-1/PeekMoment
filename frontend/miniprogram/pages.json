@@ -29,6 +29,20 @@
       }
     },
     {
+      "path": "pages/friends/index",
+      "style": {
+        "navigationBarTitleText": "好友",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/chat/index",
+      "style": {
+        "navigationBarTitleText": "私信",
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/login/index",
       "style": {
         "navigationBarTitleText": "登录",

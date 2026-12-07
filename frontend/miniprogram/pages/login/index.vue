@@ -4,15 +4,13 @@
   <view class="pad">
     <view class="form-panel">
       <text class="section-title">选择账号</text>
-      <text class="body-small">用这个账号体验发布和评论，内容保存在本机。</text>
-      <view class="account">
-        <pm-avatar user-id="demo" name="小满" large />
-        <view>
-          <text class="author">小满</text>
-          <text class="micro">本地演示用户</text>
-        </view>
-      </view>
-      <button class="primary wide" @click="enter">使用演示账号登录</button>
+      <text class="body-small">切换演示账号可体验私信收发，记录保存在本机。</text>
+      <button v-for="account in accounts" :key="account.id" class="account-option"
+        :aria-label="'以' + account.name + '登录'" @click="enter(account.id)">
+        <pm-avatar :user-id="account.id" :name="account.name" />
+        <text class="author grow">{{ account.name }}</text>
+        <text class="link">{{ account.id === currentId ? '当前账号' : '登录' }}</text>
+      </button>
     </view>
   </view>
 </view>
@@ -20,9 +18,24 @@
 <script>
 import PmAvatar from '../../components/PmAvatar.vue'
 import PmHeader from '../../components/PmHeader.vue'
-import {login} from '../../services/store.js'
+import {login, user} from '../../services/store.js'
+import {demoAccounts} from '../../services/seed.js'
 import {back,problem} from '../../services/nav.js'
-export default {components:{PmHeader,PmAvatar},data(){return {next:''}},onLoad(q){this.next=q.next||''},
- methods:{enter(){try{login();if(this.next==='compose')uni.redirectTo({url:'/pages/compose/index'});else back()}catch(e){problem(e)}}}
+export default {
+  components: { PmHeader, PmAvatar },
+  data() { return { next: '', accounts: demoAccounts, currentId: '' } },
+  onLoad(query) {
+    this.next = query.next || ''
+    this.currentId = user()?.id || ''
+  },
+  methods: {
+    enter(id) {
+      try {
+        login(id)
+        if (this.next === 'compose') uni.redirectTo({ url: '/pages/compose/index' })
+        else back()
+      } catch (error) { problem(error) }
+    }
+  }
 }
 </script>

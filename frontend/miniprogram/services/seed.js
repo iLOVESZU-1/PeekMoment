@@ -1,5 +1,6 @@
 const time = (day, hour, minute) => new Date(2026, 10, day, hour, minute).getTime()
 export const demoUser = { id: 'demo', name: '小满' }
+export const demoAccounts = [demoUser, { id: 'lin', name: '林栀' }, { id: 'yuan', name: '阿原' }]
 export const topics = ['校园', '随拍', '生活', '旅行']
 export const seedPosts = [
   {

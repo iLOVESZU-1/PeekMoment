@@ -1,0 +1,64 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: peekmoment
+      MYSQL_USER: peekmoment
+      MYSQL_PASSWORD: ${PEEK_DB_PASSWORD:?Set PEEK_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${PEEK_MYSQL_ROOT_PASSWORD:?Set PEEK_MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1
+          --user="$$MYSQL_USER" --execute="SELECT 1" "$$MYSQL_DATABASE"
+      interval: 5s
+      timeout: 5s
+      start_period: 45s
+      retries: 18
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      HOST: 0.0.0.0
+      PEEK_DB_URL: "jdbc:mysql://mysql:3306/peekmoment?characterEncoding=UTF-8&connectionTimeZone=UTC&sslMode=REQUIRED"
+      PEEK_DB_USERNAME: peekmoment
+      PEEK_DB_PASSWORD: ${PEEK_DB_PASSWORD:?Set PEEK_DB_PASSWORD in .env}
+      PEEK_ADMIN_USERNAME: ${PEEK_ADMIN_USERNAME:-admin}
+      PEEK_ADMIN_PASSWORD: ${PEEK_ADMIN_PASSWORD:?Set PEEK_ADMIN_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 18
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "${PEEK_WEB_BIND:-127.0.0.1}:${PEEK_WEB_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  mysql-data:

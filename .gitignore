@@ -13,3 +13,8 @@ dist/
 # 编辑器：只共享插件推荐
 **/.vscode/*
 !**/.vscode/extensions.json
+
+# 部署凭证
+.env
+.env.*
+!.env.example
